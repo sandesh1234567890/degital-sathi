@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Senior Tech Support India - Screenshot Helper</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        /* Dark Mode & Indian Context Variables */
+        :root {
+            --bg-color: #121212; /* Deep dark background */
+            --card-bg: #1E1E1E;
+            --text-color: #E0E0E0; /* High contrast off-white */
+            --text-muted: #A0A0A0;
+            --highlight-color: #FF9933; /* Saffron-ish Orange for primary actions */
+            --secondary-color: #138808; /* India Green for success */
+            --danger-color: #D32F2F;
+            --button-text: #000000;
+        }
+
+        body {
+            font-family: 'Atkinson Hyperlegible', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Typography Scaling for Seniors */
+        h1 { font-size: 2.2rem; font-weight: 700; line-height: 1.3; color: #ffffff; }
+        h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 0.5rem; color: var(--highlight-color); }
+        h3 { font-size: 1.5rem; font-weight: 700; margin-top: 1rem; color: #ffffff; }
+        p { font-size: 1.3rem; margin-bottom: 1.2rem; color: var(--text-color); }
+        li { font-size: 1.2rem; margin-bottom: 0.8rem; }
+        strong { color: var(--highlight-color); }
+
+        /* Interactive Elements */
+        .action-btn {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .action-btn:active { transform: scale(0.98); }
+        
+        .upload-area {
+            border: 4px dashed #444;
+            background-color: #1E1E1E;
+            transition: all 0.3s ease;
+        }
+        .upload-area:hover {
+            border-color: var(--highlight-color);
+            background-color: #252525;
+        }
+
+        /* Mode Selectors */
+        .mode-btn {
+            border: 2px solid #444;
+            background: #1E1E1E;
+            opacity: 0.7;
+            transition: all 0.2s;
+        }
+        .mode-btn.active {
+            border-color: var(--highlight-color);
+            background: #2A2A2A;
+            opacity: 1;
+            transform: scale(1.02);
+            box-shadow: 0 4px 12px rgba(255, 153, 51, 0.2);
+        }
+
+        /* Loading Animation */
+        .scanner-line {
+            width: 100%;
+            height: 4px;
+            background: var(--highlight-color);
+            position: absolute;
+            top: 0;
+            left: 0;
+            animation: scan 2s infinite linear;
+            box-shadow: 0 0 15px var(--highlight-color);
+        }
+        @keyframes scan {
+            0% { top: 0%; opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { top: 100%; opacity: 0; }
+        }
+
+        /* Improved Markdown Styles for AI Output */
+        .ai-response h3 {
+            color: var(--highlight-color);
+            font-size: 1.6rem;
+            font-weight: 700;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            border-bottom: 1px solid #444;
+            padding-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+        }
+        .ai-response h3:first-child { margin-top: 0; }
+        
+        .ai-response p { 
+            margin-bottom: 1rem; 
+            font-size: 1.3rem;
+            color: #E0E0E0;
+        }
+        
+        .ai-response strong {
+            color: #fff;
+            font-weight: 700;
+        }
+
+        /* Card-like look for lists */
+        .ai-response ul, .ai-response ol {
+            margin-bottom: 1.5rem;
+            background: #252525;
+            padding: 1.5rem 1.5rem 1.5rem 2.5rem;
+            border-radius: 1rem;
+            border: 1px solid #444;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+        
+        .ai-response li {
+            margin-bottom: 0.8rem;
+            font-size: 1.25rem;
+            padding-left: 0.5rem;
+        }
+        
+        .ai-response li::marker {
+            color: var(--highlight-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Highlighting key terms */
+        .ai-response code {
+            background: #333;
+            padding: 0.2rem 0.5rem;
+            border-radius: 0.3rem;
+            color: #FFF;
+            font-family: inherit;
+            border: 1px solid #555;
+            font-weight: bold;
+        }
+        
+        /* Form Inputs */
+        .senior-input {
+            background: #2A2A2A;
+            border: 2px solid #444;
+            color: white;
+            font-size: 1.3rem; /* Slightly larger for readability */
+            padding: 1rem;
+            border-radius: 0.75rem;
+            width: 100%;
+            outline: none;
+        }
+        .senior-input:focus { border-color: var(--highlight-color); }
+
+        .senior-select {
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+            background-position: right 0.5rem center;
+            background-repeat: no-repeat;
+            background-size: 1.5em 1.5em;
+        }
+
+        /* Mic Button Animation */
+        .mic-active {
+            background-color: #D32F2F !important;
+            border-color: #FF5252 !important;
+            animation: pulse-red 1.5s infinite;
+        }
+        @keyframes pulse-red {
+            0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.7); }
+            70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+        }
+
+        /* Helper Classes */
+        .hidden-section { display: none !important; }
+        
+        /* Chat Bubble Style for follow up */
+        .chat-bubble {
+            background: #2A2A2A;
+            padding: 1rem;
+            border-radius: 1rem;
+            margin-top: 1rem;
+            border-left: 4px solid var(--highlight-color);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Navbar -->
+    <nav class="bg-[#1E1E1E] border-b border-gray-700 sticky top-0 z-50 shadow-md">
+        <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <!-- Custom Indian Flag Shield Logo -->
+                <svg class="w-11 h-11" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="flagGradient" x1="12" y1="2" x2="12" y2="22" gradientUnits="userSpaceOnUse">
+                            <stop offset="0%" stop-color="#FF9933"/> <!-- Saffron -->
+                            <stop offset="33%" stop-color="#FF9933"/>
+                            <stop offset="33%" stop-color="#FFFFFF"/> <!-- White -->
+                            <stop offset="66%" stop-color="#FFFFFF"/>
+                            <stop offset="66%" stop-color="#138808"/> <!-- Green -->
+                            <stop offset="100%" stop-color="#138808"/>
+                        </linearGradient>
+                    </defs>
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" fill="url(#flagGradient)" stroke="#E0E0E0" stroke-width="0.5"/>
+                    <path d="M9 12l2 2 4-4" stroke="#000080" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <span class="text-2xl font-bold text-white">Digital Saathi <span class="text-sm font-normal text-gray-400 block sm:inline">| India</span></span>
+            </div>
+            <button onclick="resetApp()" id="resetBtn" class="hidden-section bg-gray-700 hover:bg-gray-600 text-white px-4 py-2 rounded-lg text-lg font-bold flex items-center gap-2">
+                <i data-lucide="refresh-cw" class="w-5 h-5"></i>
+                Start Over
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-grow w-full max-w-4xl mx-auto px-4 py-6">
+
+        <!-- VIEW 1: HOME / UPLOAD -->
+        <div id="uploadView" class="animate-fade-in">
+            
+            <!-- Step 1: Language & Mode Selection -->
+            <div class="mb-8 flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
+                <div class="w-full md:w-auto">
+                    <label class="block text-gray-400 text-sm font-bold mb-2 uppercase tracking-wide">Language / भाषा</label>
+                    <select id="languageSelect" class="senior-input senior-select bg-[#1E1E1E] w-full md:w-64 cursor-pointer" onchange="updatePlaceholders()">
+                        <option value="Marathi" selected>मराठी (Marathi)</option>
+                        <option value="Hindi">हिंदी (Hindi)</option>
+                        <option value="English">English</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Mode Selection Cards -->
+             <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div onclick="setMode('app_help')" id="modeHelp" class="mode-btn active p-6 rounded-2xl cursor-pointer flex items-center gap-4">
+                    <div class="bg-blue-900/50 p-3 rounded-full">
+                        <i data-lucide="smartphone" class="w-8 h-8 text-blue-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl m-0 text-blue-400 !mb-0">App Help</h2>
+                        <p class="text-gray-400 !m-0 text-base" id="lbl-help">How to use forms, buttons.</p>
+                    </div>
+                </div>
+
+                <div onclick="setMode('fact_check')" id="modeFact" class="mode-btn p-6 rounded-2xl cursor-pointer flex items-center gap-4">
+                    <div class="bg-red-900/50 p-3 rounded-full">
+                        <i data-lucide="alert-triangle" class="w-8 h-8 text-red-400"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-xl m-0 text-red-400 !mb-0">Real or Fake?</h2>
+                        <p class="text-gray-400 !m-0 text-base" id="lbl-fake">Check news, forwards, scams.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Step 2: Upload Box -->
+            <div class="upload-area rounded-3xl p-8 text-center cursor-pointer relative overflow-hidden group mb-8" onclick="document.getElementById('fileInput').click()">
+                <input type="file" id="fileInput" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+                
+                <div class="z-10 relative">
+                    <div class="w-20 h-20 bg-[#333] rounded-full flex items-center justify-center mx-auto mb-4 group-hover:bg-[#444] transition-colors">
+                        <i data-lucide="camera" class="w-10 h-10 text-[#FF9933]"></i>
+                    </div>
+                    <h2 class="text-white text-2xl mb-1" id="lbl-upload">Tap to Upload Photo</h2>
+                    <p class="text-gray-400 text-lg" id="lbl-upload-sub">Screenshot, Form, or Message</p>
+                </div>
+            </div>
+
+            <!-- Step 3: Text Input with VOICE Button -->
+             <div class="bg-[#1E1E1E] p-4 rounded-xl border border-gray-700">
+                <label class="flex items-center gap-2 text-gray-400 text-sm font-bold mb-2">
+                    <i data-lucide="message-square" class="w-4 h-4"></i>
+                    <span id="lbl-question">Add a question? (Optional)</span>
+                </label>
+                
+                <div class="relative">
+                    <textarea id="userNote" class="senior-input h-32 text-lg resize-none pr-16" placeholder="उदा. पासवर्ड विसरलो, आता काय करू? किंवा लॉगिन कसे करायचे?"></textarea>
+                    
+                    <!-- Microphone Button -->
+                    <button id="micBtn" onclick="toggleSpeech('userNote', 'micBtn')" class="absolute bottom-3 right-3 bg-[#333] w-12 h-12 rounded-full flex items-center justify-center hover:bg-[#444] transition-colors border border-gray-600 shadow-lg" title="Speak to type">
+                        <i data-lucide="mic" class="w-6 h-6 text-[#FF9933]"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-gray-500 mt-2 ml-1" id="lbl-mic-hint">Tap the mic to speak your question.</p>
+            </div>
+        </div>
+
+        <!-- VIEW 2: LOADING -->
+        <div id="loadingView" class="hidden-section text-center py-20">
+            <div class="relative w-64 h-auto mx-auto mb-8 rounded-xl overflow-hidden border-4 border-[#333]">
+                <img id="previewImageLoading" class="w-full opacity-50" src="" alt="Scanning...">
+                <div class="scanner-line"></div>
+            </div>
+            <h2 class="text-3xl text-white mb-4">Analyzing...</h2>
+            <p class="text-xl text-gray-400" id="loadingText">Please wait, reading the text.</p>
+        </div>
+
+        <!-- VIEW 3: ANALYSIS RESULT -->
+        <div id="resultView" class="hidden-section">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                
+                <!-- Left: The Image -->
+                <div class="order-2 md:order-1">
+                    <div class="sticky top-24">
+                        <p class="text-sm font-bold text-gray-500 mb-2 uppercase tracking-wider">Your Photo</p>
+                        <img id="previewImageResult" class="w-full rounded-xl border-2 border-gray-700 shadow-2xl" src="" alt="Uploaded Screenshot">
+                    </div>
+                </div>
+
+                <!-- Right: The Advice -->
+                <div class="order-1 md:order-2">
+                    <div class="bg-[#1E1E1E] border border-gray-700 rounded-2xl p-6 shadow-xl">
+                        <div class="flex items-center gap-3 mb-6 border-b border-gray-700 pb-4">
+                            <div class="w-10 h-10 rounded-full bg-[#FF9933] flex items-center justify-center text-black font-bold flex-shrink-0">
+                                <i data-lucide="bot" class="w-6 h-6"></i>
+                            </div>
+                            <div>
+                                <h2 class="text-xl text-white m-0">Guide / सलाह</h2>
+                                <p class="text-sm text-gray-400 m-0" id="resultSubtitle">Here is what you need to know</p>
+                            </div>
+                        </div>
+                        
+                        <!-- AI Output Area -->
+                        <div id="aiContent" class="ai-response text-lg text-gray-200">
+                            <!-- Content will be injected here -->
+                        </div>
+
+                        <!-- Follow Up Question Section -->
+                        <div class="mt-8 border-t border-gray-700 pt-6">
+                            <h3 class="text-lg text-[#FF9933] mb-3">Still confused? Ask a follow-up question:</h3>
+                            <div class="relative mb-4">
+                                <textarea id="followUpNote" class="senior-input h-24 text-lg resize-none pr-16" placeholder="Type or speak here..."></textarea>
+                                
+                                <!-- Follow Up Microphone Button -->
+                                <button id="micBtnFollowUp" onclick="toggleSpeech('followUpNote', 'micBtnFollowUp')" class="absolute bottom-3 right-3 bg-[#333] w-12 h-12 rounded-full flex items-center justify-center hover:bg-[#444] transition-colors border border-gray-600 shadow-lg" title="Speak to type">
+                                    <i data-lucide="mic" class="w-6 h-6 text-[#FF9933]"></i>
+                                </button>
+                            </div>
+                            <button onclick="askFollowUp()" id="askBtn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl w-full flex items-center justify-center gap-2">
+                                <i data-lucide="send" class="w-5 h-5"></i>
+                                Ask Question
+                            </button>
+                        </div>
+
+                        <!-- Feedback Actions -->
+                        <div class="mt-8 pt-6 border-t border-gray-700 flex flex-col gap-3">
+                            <button onclick="resetApp()" class="w-full bg-gray-700 hover:bg-gray-600 text-white font-bold py-4 rounded-xl text-xl shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2">
+                                <i data-lucide="camera" class="w-5 h-5"></i>
+                                Check Another Photo
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ERROR MESSAGE -->
+        <div id="errorView" class="hidden-section text-center py-10 bg-red-900/20 rounded-xl border border-red-500/50 mt-10">
+            <i data-lucide="alert-circle" class="w-16 h-16 text-red-400 mx-auto mb-4"></i>
+            <h3 class="text-red-200">Something went wrong</h3>
+            <p id="errorText" class="text-red-300">We couldn't read the image. Please try again.</p>
+            <button onclick="resetApp()" class="mt-4 bg-gray-700 px-6 py-2 rounded-lg text-white">Try Again</button>
+        </div>
+
+    </main>
+
+    <script>
+        // API Configuration
+        const apiKey = "AIzaSyDK-zdb7_nQnSCUtwra6jwA78f33pXQSbc"; // System provides this at runtime
+        
+        // State
+        let currentMode = 'app_help'; // 'app_help' or 'fact_check'
+        let isListening = false;
+        let recognition = null;
+        let currentBase64 = null;
+        let currentMimeType = null;
+
+        // Initialize Speech Recognition
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = false;
+
+            recognition.onstart = function() {
+                isListening = true;
+                const activeMic = document.querySelector('.mic-active-btn');
+                if(activeMic) activeMic.classList.add('mic-active');
+            };
+
+            recognition.onend = function() {
+                isListening = false;
+                document.querySelectorAll('.mic-active').forEach(el => el.classList.remove('mic-active'));
+                document.querySelectorAll('.mic-active-btn').forEach(el => el.classList.remove('mic-active-btn'));
+            };
+
+            recognition.onresult = function(event) {
+                const transcript = event.results[0][0].transcript;
+                // Find the input associated with the active mic
+                const activeInputId = window.lastActiveInputId;
+                if(activeInputId) {
+                    const textarea = document.getElementById(activeInputId);
+                    if (textarea.value) {
+                        textarea.value += ' ' + transcript;
+                    } else {
+                        textarea.value = transcript;
+                    }
+                }
+            };
+
+            recognition.onerror = function(event) {
+                console.error("Speech recognition error", event.error);
+                isListening = false;
+                document.querySelectorAll('.mic-active').forEach(el => el.classList.remove('mic-active'));
+            };
+        }
+
+        function toggleSpeech(inputId, btnId) {
+            if (!recognition) {
+                alert("Sorry, Voice typing is not supported in this browser. Please type your question.");
+                return;
+            }
+
+            if (isListening) {
+                recognition.stop();
+            } else {
+                // Set language based on selection
+                const langMap = {
+                    'English': 'en-IN',
+                    'Hindi': 'hi-IN',
+                    'Marathi': 'mr-IN'
+                };
+                const selectedLang = document.getElementById('languageSelect').value;
+                recognition.lang = langMap[selectedLang] || 'mr-IN';
+                
+                // Track which input we are talking to
+                window.lastActiveInputId = inputId;
+                document.getElementById(btnId).classList.add('mic-active-btn'); // Marker class
+                
+                recognition.start();
+            }
+        }
+
+        // DOM Elements
+        const views = {
+            upload: document.getElementById('uploadView'),
+            loading: document.getElementById('loadingView'),
+            result: document.getElementById('resultView'),
+            error: document.getElementById('errorView')
+        };
+        const resetBtn = document.getElementById('resetBtn');
+        const previewLoading = document.getElementById('previewImageLoading');
+        const previewResult = document.getElementById('previewImageResult');
+        const aiContent = document.getElementById('aiContent');
+        const userNote = document.getElementById('userNote');
+        const followUpNote = document.getElementById('followUpNote');
+
+        function setMode(mode) {
+            currentMode = mode;
+            // Update UI
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            if(mode === 'app_help') {
+                document.getElementById('modeHelp').classList.add('active');
+            } else {
+                document.getElementById('modeFact').classList.add('active');
+            }
+            updatePlaceholders();
+        }
+
+        function updatePlaceholders() {
+            const lang = document.getElementById('languageSelect').value;
+            const noteArea = document.getElementById('userNote');
+            
+            // Translations
+            const textMap = {
+                'English': {
+                    placeholderApp: "e.g., I forgot my password, or How do I login?",
+                    placeholderFact: "e.g., Is this job offer real?",
+                    upload: "Tap to Upload Photo",
+                    question: "Add a question? (Optional)"
+                },
+                'Hindi': {
+                    placeholderApp: "उदा. मैं पासवर्ड भूल गया, या लॉग इन कैसे करूँ?",
+                    placeholderFact: "उदा. क्या यह नौकरी का प्रस्ताव असली है?",
+                    upload: "फोटो अपलोड करने के लिए टैप करें",
+                    question: "कोई प्रश्न पूछें? (वैकल्पिक)"
+                },
+                'Marathi': {
+                    placeholderApp: "उदा. पासवर्ड विसरलो, आता काय करू? किंवा लॉगिन कसे करायचे?",
+                    placeholderFact: "उदा. ही बातमी खरी आहे का?",
+                    upload: "फोटो अपलोड करण्यासाठी येथे टॅप करा",
+                    question: "काही प्रश्न आहेत का? (ऐच्छिक)"
+                }
+            };
+
+            const t = textMap[lang] || textMap['English'];
+            
+            // Update Text
+            if (currentMode === 'app_help') {
+                noteArea.placeholder = t.placeholderApp;
+            } else {
+                noteArea.placeholder = t.placeholderFact;
+            }
+            
+            document.getElementById('lbl-upload').innerText = t.upload;
+            document.getElementById('lbl-question').innerText = t.question;
+        }
+
+        function switchView(viewName) {
+            Object.values(views).forEach(el => el.classList.add('hidden-section'));
+            views[viewName].classList.remove('hidden-section');
+            
+            if (viewName === 'upload') {
+                resetBtn.classList.add('hidden-section');
+            } else {
+                resetBtn.classList.remove('hidden-section');
+            }
+            window.scrollTo(0, 0);
+        }
+
+        function resetApp() {
+            document.getElementById('fileInput').value = '';
+            previewLoading.src = '';
+            previewResult.src = '';
+            aiContent.innerHTML = '';
+            userNote.value = '';
+            followUpNote.value = '';
+            currentBase64 = null;
+            currentMimeType = null;
+            switchView('upload');
+        }
+
+        async function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const base64Data = e.target.result.split(',')[1];
+                const mimeType = file.type;
+
+                // Save for global use
+                currentBase64 = base64Data;
+                currentMimeType = mimeType;
+
+                previewLoading.src = e.target.result;
+                previewResult.src = e.target.result;
+                
+                // Set loading text based on language
+                const lang = document.getElementById('languageSelect').value;
+                const loadText = document.getElementById('loadingText');
+                if (lang === 'Hindi') loadText.innerText = "कृपया प्रतीक्षा करें, हम जांच कर रहे हैं...";
+                else if (lang === 'Marathi') loadText.innerText = "कृपया प्रतीक्षा करा, आम्ही तपासत आहोत...";
+                else loadText.innerText = "Please wait, analyzing the image...";
+
+                switchView('loading');
+
+                try {
+                    await analyzeImage(base64Data, mimeType, userNote.value);
+                } catch (error) {
+                    console.error("Analysis failed:", error);
+                    document.getElementById('errorText').innerText = "Connection error. Please try again.";
+                    switchView('error');
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        async function analyzeImage(base64Data, mimeType, question) {
+            const language = document.getElementById('languageSelect').value;
+            
+            let promptText = "";
+
+            if (currentMode === 'app_help') {
+                promptText = `
+                    You are a patient, friendly tech support assistant for an elderly person in India.
+                    Language specific instruction: Please Answer in ${language}.
+                    
+                    The user has uploaded a screenshot of an app or website.
+                    User's specific question/context: "${question}". 
+                    (If the question is "forgot password" or "login", focus specifically on helping them recover it or log in).
+
+                    Please use this exact format with headers for your response:
+
+                    ### 1. What is this?
+                    (Identify the app/screen)
+
+                    ### 2. Answer to your Question
+                    (Directly answer what they asked in the text box)
+
+                    ### 3. Steps to Follow
+                    (Clear, numbered steps)
+
+                    ### 4. Filling the Form
+                    (If input fields exist, explain what to type)
+                    
+                    Keep it simple. Avoid technical jargon. Use clear, large text formatting.
+                `;
+            } else {
+                // Fact Check Mode
+                promptText = `
+                    You are a friendly digital assistant helping an elderly person in India check if a message/image is Real or Fake.
+                    Language specific instruction: Please Answer in ${language}.
+                    
+                    Analyze the uploaded image (WhatsApp forward, news clipping, offer, etc.).
+                    User's specific question: "${question}".
+
+                    Please use this exact format with headers for your response:
+
+                    ### 1. Verdict
+                    (Start with "LIKELY REAL", "LIKELY FAKE", or "UNSURE/BE CAREFUL")
+
+                    ### 2. Why?
+                    (Explain simple signs like bad grammar, asking for money, urgent threats, or verification from known sources)
+
+                    ### 3. What should I do?
+                    (e.g., "Delete it", "Do not share", "Call the bank directly")
+                    
+                    Disclaimer: If you are not 100% sure, tell them to be careful and verify with official sources.
+                `;
+            }
+
+            await callGemini(promptText, base64Data, mimeType);
+        }
+
+        async function askFollowUp() {
+            const question = followUpNote.value;
+            if(!question) return;
+            if(!currentBase64) return;
+
+            const language = document.getElementById('languageSelect').value;
+            const askBtn = document.getElementById('askBtn');
+            const originalBtnText = askBtn.innerHTML;
+            
+            askBtn.innerHTML = "Thinking...";
+            askBtn.disabled = true;
+
+            const promptText = `
+                The user has a follow-up question about the previous image.
+                Language: ${language}.
+                User Question: "${question}".
+                
+                Please answer the specific question simply and clearly. 
+                Do not repeat the entire analysis, just answer the new question.
+                Use '###' for a header if appropriate.
+            `;
+
+            try {
+                // Append the question to the chat area immediately for visual feedback
+                const chatArea = document.getElementById('aiContent');
+                chatArea.innerHTML += `
+                    <div class="chat-bubble">
+                        <strong class="text-[#FF9933]">You asked:</strong> ${question}
+                    </div>
+                `;
+                
+                // Clear input
+                followUpNote.value = '';
+
+                // Call API
+                const resultText = await getGeminiResponse(promptText, currentBase64, currentMimeType);
+                
+                // Append answer
+                chatArea.innerHTML += `
+                    <div class="mt-4 border-l-4 border-blue-500 pl-4">
+                        <strong class="text-blue-400">Assistant:</strong>
+                        <div class="mt-2 ai-response">${marked.parse(resultText)}</div>
+                    </div>
+                `;
+
+            } catch(e) {
+                console.error(e);
+                alert("Could not get answer. Please try again.");
+            } finally {
+                askBtn.innerHTML = originalBtnText;
+                askBtn.disabled = false;
+            }
+        }
+
+        // Helper to get text only without UI switching
+        async function getGeminiResponse(promptText, base64Data, mimeType) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: promptText },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }]
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('API Error');
+            const data = await response.json();
+            return data.candidates?.[0]?.content?.parts?.[0]?.text || "No response";
+        }
+
+        // Wrapper for main flow which handles UI switching
+        async function callGemini(promptText, base64Data, mimeType) {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            
+            const payload = {
+                contents: [{
+                    role: "user",
+                    parts: [
+                        { text: promptText },
+                        { inlineData: { mimeType: mimeType, data: base64Data } }
+                    ]
+                }]
+            };
+
+            const response = await fetch(url, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            if (!response.ok) throw new Error('API Error');
+
+            const data = await response.json();
+            const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+
+            if (rawText) {
+                aiContent.innerHTML = marked.parse(rawText);
+                switchView('result');
+            } else {
+                throw new Error('No description generated');
+            }
+        }
+
+        // Initialize Icons
+        lucide.createIcons();
+    </script>
+</body>
+</html>
